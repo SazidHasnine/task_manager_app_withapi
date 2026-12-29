@@ -13,11 +13,13 @@ class TaskCountByStatus extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 8.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(count.toString(),
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            Text(title),
+            Text(title, style: TextStyle(fontSize: 12.3),),
           ],
         ),
       ),
