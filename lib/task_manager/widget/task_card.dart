@@ -19,37 +19,47 @@ class TaskCard extends StatefulWidget {
 
 class _TaskCardState extends State<TaskCard> {
 
-  Future<void>deleteTask() async {
-    final response = await ApiCaller.getRequest(URL: TMUrls.deleteTaskURL(widget.taskModel.sId.toString()));
+  Future<void> deleteTask() async {
+    final response = await ApiCaller.getRequest(
+      URL: TMUrls.deleteTaskURL(widget.taskModel.sId.toString()),
+    );
 
-    setState(() {
+    if (!mounted) return;
 
-    });
-
-    if(response.isSuccess){
-      widget.refreshParent();
+    if (response.isSuccess) {
       showSnackbar(context, 'Task deleted...!');
-
-    }
-  }
-
-  Future<void>changeStatus(String status) async {
-    final response = await ApiCaller.getRequest(URL: TMUrls.updateTaskURL(widget.taskModel.sId.toString(), status));
-
-    setState(() {
-
-    });
-
-    if(response.isSuccess){
       widget.refreshParent();
-      Navigator.pop(context);
-      showSnackbar(context, 'Task updated...!');
-
+    } else {
+      showSnackbar(context, response.errorMessage ?? 'Failed to delete task.');
     }
   }
 
-  void showChangeStatusDialog(){
-    showDialog(context: context, builder: (context){
+  Future<void> changeStatus(String status, BuildContext dialogContext) async {
+    if (status == widget.taskModel.status) {
+      if (dialogContext.mounted) Navigator.pop(dialogContext);
+      return;
+    }
+
+    final response = await ApiCaller.getRequest(
+      URL: TMUrls.updateTaskURL(widget.taskModel.sId.toString(), status),
+    );
+
+    if (dialogContext.mounted) {
+      Navigator.pop(dialogContext);
+    }
+
+    if (!mounted) return;
+
+    if (response.isSuccess) {
+      showSnackbar(context, 'Task updated...!');
+      widget.refreshParent();
+    } else {
+      showSnackbar(context, response.errorMessage ?? 'Failed to update task.');
+    }
+  }
+
+  void showChangeStatusDialog() {
+    showDialog(context: context, builder: (dialogContext) {
       return AlertDialog(
         title: Text('Change task status'),
         content: Column(
@@ -58,36 +68,36 @@ class _TaskCardState extends State<TaskCard> {
             Card(
               child: ListTile(
                 title: Text('New'),
-                trailing: widget.taskModel.status == "New"? Icon(Icons.check_circle, color: Colors.green,) : null,
-                onTap: (){
-                  changeStatus('New');
+                trailing: widget.taskModel.status == "New" ? Icon(Icons.check_circle, color: Colors.green) : null,
+                onTap: () {
+                  changeStatus('New', dialogContext);
                 },
               ),
             ),
             Card(
               child: ListTile(
                 title: Text('Progress'),
-                trailing: widget.taskModel.status == "Progress"? Icon(Icons.check_circle, color: Colors.green,) : null,
-                onTap: (){
-                  changeStatus('Progress');
+                trailing: widget.taskModel.status == "Progress" ? Icon(Icons.check_circle, color: Colors.green) : null,
+                onTap: () {
+                  changeStatus('Progress', dialogContext);
                 },
               ),
             ),
             Card(
               child: ListTile(
                 title: Text('Completed'),
-                trailing: widget.taskModel.status == "Completed"? Icon(Icons.check_circle, color: Colors.green,) : null,
-                onTap: (){
-                  changeStatus('Completed');
+                trailing: widget.taskModel.status == "Completed" ? Icon(Icons.check_circle, color: Colors.green) : null,
+                onTap: () {
+                  changeStatus('Completed', dialogContext);
                 },
               ),
             ),
             Card(
               child: ListTile(
                 title: Text('Cancelled'),
-                trailing: widget.taskModel.status == "Cancelled"? Icon(Icons.check_circle, color: Colors.green,) : null,
-                onTap: (){
-                  changeStatus('Cancelled');
+                trailing: widget.taskModel.status == "Cancelled" ? Icon(Icons.check_circle, color: Colors.green) : null,
+                onTap: () {
+                  changeStatus('Cancelled', dialogContext);
                 },
               ),
             ),

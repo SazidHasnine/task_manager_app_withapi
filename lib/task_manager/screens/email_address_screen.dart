@@ -11,31 +11,32 @@ class EmailAddressScreen extends StatefulWidget {
 }
 
 class _EmailAddressScreenState extends State<EmailAddressScreen> {
-  onTapLogin(){
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen()));
+  void onTapLogin() {
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ScreenBG(child: Padding(
-        padding: const EdgeInsets.all(30.0),
-        child: Column(
+      body: ScreenBG(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 150),
 
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 150,),
+              Text(
+                'Your Email Address',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
 
-            Text(
-              'Your Email Address',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+              const SizedBox(height: 25),
 
-            SizedBox(height: 25,),
-
-            Text(
-              'A 6 digit verfication code will be sent to your email address',
-              style: TextStyle(color: Colors.grey),
-            ),
+              const Text(
+                'A 6 digit verification code will be sent to your email address',
+                style: TextStyle(color: Colors.grey),
+              ),
 
             SizedBox(height: 10,),
 

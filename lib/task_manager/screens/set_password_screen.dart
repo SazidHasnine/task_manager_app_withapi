@@ -11,15 +11,17 @@ class SetPasswordScreen extends StatefulWidget {
 }
 
 class _SetPasswordScreenState extends State<SetPasswordScreen> {
-  onTapLogin(){
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => LoginScreen()));
+  void onTapLogin() {
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginScreen()));
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: ScreenBG(child: Padding(
-        padding: const EdgeInsets.all(30.0),
-        child: Column(
+      body: ScreenBG(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(30.0),
+          child: Column(
 
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
