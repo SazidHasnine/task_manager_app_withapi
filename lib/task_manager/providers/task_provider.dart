@@ -21,24 +21,25 @@ class TaskProvider with ChangeNotifier {
   List<TaskModel> completedTask = [];
   List<TaskModel> cancelledTask = [];
 
-  Future<void>getAllTaskCount() async {
+  Future<void> getAllTaskCount() async {
+    errorMessage = null;
     setLoading(true);
 
     final response = await ApiCaller.getRequest(URL: TMUrls.taskStatusCountURL);
 
-    List<TaskStatusCountModel>temList = [];
+    List<TaskStatusCountModel> temList = [];
 
-    if(response.isSuccess){
-      for(Map<String, dynamic>jsonData in response.responseData['data']){
+    if (response.isSuccess &&
+        response.responseData is Map &&
+        response.responseData['data'] is List) {
+      for (Map<String, dynamic> jsonData in response.responseData['data']) {
         temList.add(TaskStatusCountModel.fromJson(jsonData));
       }
-    }else{
-      // vacant for now
+      taskCountList = temList;
+    } else {
+      errorMessage = response.errorMessage;
     }
-
-    taskCountList = temList;
 
     setLoading(false);
   }
-
 }

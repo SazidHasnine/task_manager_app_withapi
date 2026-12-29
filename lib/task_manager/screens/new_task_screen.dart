@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:task_manager_app_with_api/task_manager/data/models/task_model.dart';
-import 'package:task_manager_app_with_api/task_manager/data/models/task_status_count.dart';
 import 'package:task_manager_app_with_api/task_manager/data/service/api_caller.dart';
 import 'package:task_manager_app_with_api/task_manager/providers/task_provider.dart';
 import 'package:task_manager_app_with_api/task_manager/utils/urls.dart';
@@ -16,58 +15,39 @@ class NewTaskScreen extends StatefulWidget {
 }
 
 class _NewTaskScreenState extends State<NewTaskScreen> {
+  List<TaskModel> taskList = [];
 
-  // List<TaskStatusCountModel>taskCountList = [];
-
-  // Future<void>getAllTaskCount() async {
-  //   final response = await ApiCaller.getRequest(URL: TMUrls.taskStatusCountURL);
-  //
-  //   List<TaskStatusCountModel>temList = [];
-  //
-  //   if(response.isSuccess){
-  //     for(Map<String, dynamic>jsonData in response.responseData['data']){
-  //       temList.add(TaskStatusCountModel.fromJson(jsonData));
-  //     }
-  //   }else{
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Something went wrong....???')));
-  //   }
-  //
-  //   taskCountList = temList;
-  //
-  //   setState(() {
-  //
-  //   });
-  // }
-
-  List<TaskModel>taskList = [];
-
-  Future<void>getAllTask() async {
+  Future<void> getAllTask() async {
     final response = await ApiCaller.getRequest(URL: TMUrls.AllTaskURL('New'));
 
-    List<TaskModel>temList = [];
+    if (!mounted) return;
 
-    if(response.isSuccess){
-      for(Map<String, dynamic>jsonData in response.responseData['data']){
+    List<TaskModel> temList = [];
+
+    if (response.isSuccess &&
+        response.responseData is Map &&
+        response.responseData['data'] is List) {
+      for (Map<String, dynamic> jsonData in response.responseData['data']) {
         temList.add(TaskModel.fromJson(jsonData));
       }
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Something went wrong....???')));
+      taskList = temList;
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response.errorMessage ?? 'Something went wrong....???')),
+      );
     }
 
-    taskList = temList;
-
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    // getAllTaskCount();
-    final taskProvider = Provider.of<TaskProvider>(context, listen: false);
-    taskProvider.getAllTaskCount();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final taskProvider = Provider.of<TaskProvider>(context, listen: false);
+      taskProvider.getAllTaskCount();
+    });
     getAllTask();
   }
 
@@ -78,46 +58,48 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
       body: Consumer<TaskProvider>(
         builder: (context, taskProvider, child) {
           return Column(
-
             children: [
               SizedBox(
                 height: 100,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: taskProvider.taskCountList.length,
-                  itemBuilder: (context, index){
+                child: taskProvider.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: taskProvider.taskCountList.length,
+                        itemBuilder: (context, index) {
+                          final count = taskProvider.taskCountList[index];
 
-                      final count = taskProvider.taskCountList[index];
-
-                      return  taskProvider.isLoading ? Center(child: CircularProgressIndicator()) : SizedBox(
-                          width: 100,
-                          child: TaskCountByStatus(
-                            title: count.sId.toString(),
-                            count: count.sum ?? 0,));
-                    },
-                  separatorBuilder: (context, index){
-                      return SizedBox(width: 5,);
-                    },
-                ),
+                          return SizedBox(
+                            width: 100,
+                            child: TaskCountByStatus(
+                              title: count.sId.toString(),
+                              count: count.sum ?? 0,
+                            ),
+                          );
+                        },
+                        separatorBuilder: (context, index) {
+                          return const SizedBox(width: 5);
+                        },
+                      ),
               ),
-
               Expanded(
                 child: ListView.builder(
-                    itemCount: taskList.length,
-                    itemBuilder: (context, index){
-                  return TaskCard(taskModel: taskList[index], cardColor: Colors.blue, refreshParent: () {
-                    // getAllTaskCount();
-                    taskProvider.getAllTaskCount();
-                    getAllTask();
+                  itemCount: taskList.length,
+                  itemBuilder: (context, index) {
+                    return TaskCard(
+                      taskModel: taskList[index],
+                      cardColor: Colors.blue,
+                      refreshParent: () {
+                        taskProvider.getAllTaskCount();
+                        getAllTask();
+                      },
+                    );
                   },
-                  );
-                }),
+                ),
               ),
-
             ],
-
           );
-        }
+        },
       ),
     );
   }

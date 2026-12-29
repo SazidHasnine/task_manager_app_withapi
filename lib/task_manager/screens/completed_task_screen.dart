@@ -13,24 +13,27 @@ class CompletedTaskScreen extends StatefulWidget {
 
 class _CompletedTaskScreenState extends State<CompletedTaskScreen> {
   List<TaskModel>taskList = [];
-  Future<void>getAllTask() async {
+  Future<void> getAllTask() async {
     final response = await ApiCaller.getRequest(URL: TMUrls.AllTaskURL('Completed'));
 
-    List<TaskModel>temList = [];
+    if (!mounted) return;
 
-    if(response.isSuccess){
-      for(Map<String, dynamic>jsonData in response.responseData['data']){
+    List<TaskModel> temList = [];
+
+    if (response.isSuccess &&
+        response.responseData is Map &&
+        response.responseData['data'] is List) {
+      for (Map<String, dynamic> jsonData in response.responseData['data']) {
         temList.add(TaskModel.fromJson(jsonData));
       }
-    }else{
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Something went wrong....???')));
+      taskList = temList;
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response.errorMessage ?? 'Something went wrong....???')),
+      );
     }
 
-    taskList = temList;
-
-    setState(() {
-
-    });
+    setState(() {});
   }
 
   @override

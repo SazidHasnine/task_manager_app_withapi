@@ -17,28 +17,32 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> login({
     required String email,
-    required String password }) async {
-
+    required String password,
+  }) async {
+    errorMessage = null;
     setLoading(true);
 
-    final ApiResponse response = await ApiCaller.postRequest(URL: TMUrls.LoginURL,
+    final ApiResponse response = await ApiCaller.postRequest(
+      URL: TMUrls.LoginURL,
       body: {
         "email": email,
-        "password": password
+        "password": password,
       },
     );
 
-    setLoading(false);
-
-    if(response.isSuccess){
+    if (response.isSuccess &&
+        response.responseData is Map &&
+        response.responseData['data'] is Map<String, dynamic> &&
+        response.responseData['token'] is String) {
       UserModel model = UserModel.fromJson(response.responseData['data']);
       String token = response.responseData['token'];
 
-      AuthController.saveUserData(model, token);
-
+      await AuthController.saveUserData(model, token);
+      setLoading(false);
       return true;
-
-    }else{
+    } else {
+      errorMessage = response.errorMessage;
+      setLoading(false);
       return false;
     }
   }
@@ -48,25 +52,28 @@ class AuthProvider extends ChangeNotifier {
     required String firstName,
     required String lastName,
     required String mobile,
-    required String password }) async {
-
+    required String password,
+  }) async {
+    errorMessage = null;
     setLoading(true);
 
-    final ApiResponse response = await ApiCaller.postRequest(URL: TMUrls.SignupURL,
+    final ApiResponse response = await ApiCaller.postRequest(
+      URL: TMUrls.SignupURL,
       body: {
         "email": email,
         "firstName": firstName,
         "lastName": lastName,
         "mobile": mobile,
-        "password": password
+        "password": password,
       },
     );
 
     setLoading(false);
 
-    if(response.isSuccess){
+    if (response.isSuccess) {
       return true;
-    }else{
+    } else {
+      errorMessage = response.errorMessage;
       return false;
     }
   }
