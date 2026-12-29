@@ -89,7 +89,7 @@ class _NewTaskScreenState extends State<NewTaskScreen> {
 
                       final count = taskProvider.taskCountList[index];
 
-                      return SizedBox(
+                      return  taskProvider.isLoading ? Center(child: CircularProgressIndicator()) : SizedBox(
                           width: 100,
                           child: TaskCountByStatus(
                             title: count.sId.toString(),

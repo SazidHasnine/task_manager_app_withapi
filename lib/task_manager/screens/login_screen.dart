@@ -6,6 +6,7 @@ import 'package:task_manager_app_with_api/task_manager/data/models/api_response.
 import 'package:task_manager_app_with_api/task_manager/data/models/user_model.dart';
 import 'package:task_manager_app_with_api/task_manager/data/service/api_caller.dart';
 import 'package:task_manager_app_with_api/task_manager/providers/auth_provider.dart';
+import 'package:task_manager_app_with_api/task_manager/screens/email_address_screen.dart';
 import 'package:task_manager_app_with_api/task_manager/screens/main_nav_screen.dart';
 import 'package:task_manager_app_with_api/task_manager/screens/sign_up_screen.dart';
 import 'package:task_manager_app_with_api/task_manager/utils/urls.dart';
@@ -124,7 +125,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   children: [
                     TextButton(
-                        onPressed: (){},
+                        onPressed: (){
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => EmailAddressScreen()));
+                        },
                         child: Text('Forgot Password?', style: TextStyle(color: Colors.grey),
                         ),
                     ),

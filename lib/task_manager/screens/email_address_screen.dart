@@ -63,7 +63,6 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
                 children: [
                   TextSpan(
                     text: "  Sign in",
-
                     style: TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,

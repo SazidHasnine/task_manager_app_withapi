@@ -11,7 +11,7 @@ class ApiCaller {
   static final Logger _logger = Logger();
 
   // getter(get) method to get data
-  static Future<ApiResponse>getRequest({required String URL}) async{
+  static Future<ApiResponse>getRequest({required String URL, Map<String, dynamic>? body}) async{
 
     try{
       Uri uri = Uri.parse(URL);
